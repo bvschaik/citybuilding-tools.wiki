@@ -80,8 +80,8 @@ The index consists of 80-byte entries. The total number of entries is defined in
 | 60 | 4 | Video string offset |
 | 64 | 4 | (unknown string offset) |
 | 68 | 4 | Title string offset |
-| 72 | 2 | Subtitle string offset |
-| 76 | 2 | Content string offset, may contain [formatting](#message-content-formatting) |
+| 72 | 4 | Subtitle string offset |
+| 76 | 4 | Content string offset, content string may contain [formatting](#message-content-formatting) |
 
 ### Message file data
 Like the text file, the data part of the file are the strings, separated by 0-bytes. The first 16 bytes of the data part are always 0-bytes, to ensure that every string offset is greater than zero.
