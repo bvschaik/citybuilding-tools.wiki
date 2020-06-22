@@ -33,6 +33,16 @@ The index consists of 1000 entries. Each entry is 8 bytes in total, but the exac
 ### Text file data
 The data is just a lot of strings one after the other, separated by one (or more) 0-byte per string. A string must contain at least one printable character (value >= 32) to count.
 
+Encoding of the strings depends on the language and the game itself. For Caesar 3, the following encodings are used:
+
+| Language | Encoding |
+| -------- | -------- |
+| Western European languages: English, French, German, Italian, Portuguese, Spanish, Swedish | Windows-1252 |
+| Polish | Windows-1250 |
+| Russian | Windows-1251 |
+| Korean | Windows-950 |
+| Traditional Chinese | Custom encoding |
+
 ## Message files
 ENG files with a name ending in `_mm.eng` contain more complex messages. These files also consist of 3 parts:
 
