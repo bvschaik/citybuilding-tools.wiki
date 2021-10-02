@@ -71,7 +71,7 @@ The size of an image entry depends on the version of the SG file. Versions below
 | 4 | 4 | uint32 | Length of the image data |
 | 8 | 4 | uint32 | Length of the uncompressed part of the image |
 | 12 | 4 | - | Zero bytes |
-| 16 | 4 | uint32 | SG3 only: offset into .555 of the mirrored image |
+| 16 | 4 | uint32 | Used in SG3 only: offset into .555 of the mirrored image |
 | 20 | 2 | uint16 | Width of the image |
 | 22 | 2 | uint16 | Height of the image |
 | 24 | 3x2 | - | 3 unknown shorts |
@@ -92,8 +92,8 @@ The size of an image entry depends on the version of the SG file. Versions below
 | 58 | 1 | uint8 | Animation speed ID |
 | 59 | 1 | - | Unknown byte |
 | 60 | 4 | - | Zero bytes |
-| 64 | 4 | uint32 | (Alpha only) Offset of alpha mask image |
-| 68 | 4 | uint32 | (Alpha only) Length of alpha mask image |
+| 64 | 4 | uint32 | Present in v214 only: Offset of alpha mask image |
+| 68 | 4 | uint32 | Present in v214 only: Length of alpha mask image |
 
 ### Bitmap types
 
@@ -102,3 +102,58 @@ The size of an image entry depends on the version of the SG file. Versions below
 | 0 | Regular image, can contain transparent pixels |
 | 1, 10, 12, 13, 20 | Regular image |
 | 30 | Isometric image |
+
+## Image data
+The actual image data is stored in  .555 files. Most of the images are in the .555 file that has the same name as the .sg2/.sg3 file, but if the "external" flag is set, the data is loaded from another .555 file: the file name listed in the corresponding Bitmap entry, with its extension `.bmp` changed to `.555`.
+
+There are several ways the data in the .555 files can be encoded, depending on the "compressed" flag and the image type:
+1. Uncompressed
+2. Compressed
+3. Isometric
+
+Colors are stored using 2 bytes per pixel in little endian format, with 5 bits for each of the red, green and blue parts. A special color with value `0xf81f` indicates that the pixel should be transparent.
+
+### Uncompressed image data
+
+For images with the "compressed" flag _not_ set, and with an image type that is _not_ 30 (isometric), the pixels are stored as-is by row, top to bottom, left to right within each row. So if the image is 20x30 pixels, this means that the data for this image are 20 * 30 = 600 unsigned 16-bit integers representing the colors of each pixel.
+
+### Compressed image data
+
+For images with the "compressed" flag set, and with an image type that is _not_ 30 (isometric). The transparent pixels for these images is run-length encoded. The data is processed byte by byte in the following manner:
+
+1. Read 1 unsigned byte `N`
+2. If `N` is 255:
+   1. Read the next byte `T` = number of pixels to make transparent
+   2. Make the next `T` pixels transparent in the image
+3. Else: `N` indicates the number of pixel to read
+   1. Read `N` 16-bit pixel values of the image
+
+### Isometric data
+
+Images with an image type of 30 are isometric (building) images. They consist of two parts:
+
+1. The "base" tiles: the diamond-shaped footprint of the building, as uncompressed data. The length of this data is in the "uncompressed part length" field.
+2. The optional "top": any additional pixels that are not part of the base tile but stick out at the top, as compressed data. The length of this data has to be calculated by subtracting the "uncompressed part length" from the total data length
+
+#### Base tiles
+
+The game to which the SG file belongs determines the size of the tiles: Caesar 3, Pharaoh, Zeus use 58x30 tiles, Emperor uses larger 78x40 tiles.
+
+The pixels for a 1x1 base tile are stored uncompressed in the following order (example of a 10x6 tile):
+
+|    |    |    |    |  1 |  2 |    |    |    |    |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+|    |    |  3 |  4 |  5 |  6 |  7 |  8 |    |    |
+|  9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 |
+| 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 |
+|    |    | 29 | 30 | 31 | 32 | 33 | 34 |    |    |
+|    |    |    |    | 35 | 36 |    |    |    |    |
+
+If the building has size 2x2 or larger, the total base is a concatenation of several 1x1 diamond-shaped tiles, row by row. For example, the 9 tiles of a 3x3 building are stored in the following order:
+
+| | | tile 1 | | |
+| :-: | :-: | :-: | :-: | :-: |
+| | tile 2 | | tile 3 | |
+| tile 4 | | tile 5 | | tile 6 |
+| | tile 7 | | tile 8 | |
+| | | tile 9 | | |
