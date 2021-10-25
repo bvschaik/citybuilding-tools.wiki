@@ -13,16 +13,16 @@ The 80-byte header consists of the following fields:
 
 | Offset | Length | Data type | Description |
 | :----: | :----: | :-------: | :---------- |
-| 0 | 4 | uint32 | File size of this SG file |
-| 4 | 4 | uint32 | Version of the SG file format |
+| 0 | 4 | int32 | File size of this SG file |
+| 4 | 4 | int32 | Version of the SG file format |
 | 8 | 4 | - | Unknown |
-| 12 | 4 | uint32 | Total number of image records present in this file |
-| 16 | 4 | uint32 | Number of image records in use |
-| 20 | 4 | uint32 | Number of bitmap records in this file |
-| 24 | 4 | uint32 | Unknown but related to number of bitmap records |
-| 28 | 4 | uint32 | Total image data file size (both internal and external) |
-| 32 | 4 | uint32 | File size of the internal 555 file (the one with the same name as the SG file) |
-| 36 | 4 | uint32 | File size of image data in external 555 files (555 files with another name) |
+| 12 | 4 | int32 | Total number of image records present in this file |
+| 16 | 4 | int32 | Number of image records in use |
+| 20 | 4 | int32 | Number of bitmap records in this file |
+| 24 | 4 | int32 | Unknown but related to number of bitmap records |
+| 28 | 4 | int32 | Total image data file size (both internal and external) |
+| 32 | 4 | int32 | File size of the internal 555 file (the one with the same name as the SG file) |
+| 36 | 4 | int32 | File size of image data in external 555 files (555 files with another name) |
 | 40 | 40 | - | Unknown |
 
 ### Version
@@ -52,12 +52,12 @@ Bitmap entries are 200 bytes long and consist of the following fields:
 | :----: | :----: | :-------: | :---------- |
 | 0 | 65 | c-string | Bitmap filename |
 | 65 | 51 | c-string | Optional description |
-| 116 | 4 | uint32 | Width of the image (if external bitmap) |
-| 120 | 4 | uint32 | Height of the image (if external bitmap) |
-| 124 | 4 | uint32 | Number of images in this bitmap |
-| 128 | 4 | uint32 | First image index |
-| 132 | 4 | uint32 | Last image index |
-| 136 | 16 x 4 | uint32 | 16 integers, unknown purpose |
+| 116 | 4 | int32 | Width of the image (if external bitmap) |
+| 120 | 4 | int32 | Height of the image (if external bitmap) |
+| 124 | 4 | int32 | Number of images in this bitmap |
+| 128 | 4 | int32 | First image index |
+| 132 | 4 | int32 | Last image index |
+| 136 | 16 x 4 | int32 | 16 integers, unknown purpose |
 
 ## Images
 
@@ -67,11 +67,11 @@ The size of an image entry depends on the version of the SG file. Versions below
 
 | Offset | Length | Data type | Description |
 | :----: | :----: | :-------: | :---------- |
-| 0 | 4 | uint32 | Offset into .555 |
-| 4 | 4 | uint32 | Length of the image data |
-| 8 | 4 | uint32 | Length of the uncompressed part of the image |
+| 0 | 4 | int32 | Offset into .555 |
+| 4 | 4 | int32 | Length of the image data |
+| 8 | 4 | int32 | Length of the uncompressed part of the image |
 | 12 | 4 | - | Zero bytes |
-| 16 | 4 | uint32 | Used in SG3 only: offset into .555 of the mirrored image |
+| 16 | 4 | int32 | Used in SG3 only: offset into .555 of the mirrored image |
 | 20 | 2 | uint16 | Width of the image |
 | 22 | 2 | uint16 | Height of the image |
 | 24 | 3x2 | - | 3 unknown shorts |
@@ -92,8 +92,8 @@ The size of an image entry depends on the version of the SG file. Versions below
 | 58 | 1 | uint8 | Animation speed ID |
 | 59 | 1 | - | Unknown byte |
 | 60 | 4 | - | Zero bytes |
-| 64 | 4 | uint32 | Present in v214 only: Offset of alpha mask image |
-| 68 | 4 | uint32 | Present in v214 only: Length of alpha mask image |
+| 64 | 4 | int32 | Present in v214 only: Offset of alpha mask image |
+| 68 | 4 | int32 | Present in v214 only: Length of alpha mask image |
 
 ### Bitmap types
 
